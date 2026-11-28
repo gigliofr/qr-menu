@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/gigliofr/gokit/authx/session"
+	"github.com/gigliofr/gokit/logx"
 	// "qr-menu/api" // Temporaneamente disabilitato - API legacy non compatibili
 	"qr-menu/handlers"
 	"qr-menu/middleware"
@@ -50,7 +51,8 @@ func SetupRouter(services *Services) *mux.Router {
 	r.Use(security.NewAuditMiddleware(services.AuditLogger).Middleware)
 	// Metrics middleware (Prometheus)
 	r.Use(middleware.MetricsMiddleware)
-	r.Use(middleware.LoggingMiddleware)
+	// Una riga per richiesta con request ID, senza query string e con IP anonimizzato.
+	r.Use(mux.MiddlewareFunc(logx.Middleware(nil, logx.MiddlewareOptions{SkipPaths: []string{"/api/v1/health"}, TrustProxy: true})))
 	r.Use(middleware.SecurityMiddleware)
 	r.Use(middleware.AuthMiddleware)
 
