@@ -18,6 +18,7 @@ import (
 	"qr-menu/pkg/app"
 	pkgmw "qr-menu/pkg/middleware"
 
+	"github.com/gigliofr/gokit/logx"
 	"github.com/gigliofr/gokit/httpx"
 	"github.com/gigliofr/gokit/notifyx"
 )
@@ -36,6 +37,9 @@ func main() {
 		logDir = "/tmp/logs"
 	}
 	
+	// Log JSON in produzione con email, IP e token mascherati (gokit/logx):
+	// passano da qui log.Printf e il logger interno.
+	logx.Setup("qr-menu")
 	if err := logger.Init(logLevel, logDir); err != nil {
 		log.Printf("⚠️ Errore nell'inizializzazione del logger: %v (continuo con log.Println)", err)
 	}

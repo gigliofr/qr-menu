@@ -1,10 +1,11 @@
 package logger
 
 import (
-	"encoding/json"
+	"context"
+	"log/slog"
+	"sort"
 	"fmt"
 	"io"
-	"log"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -55,40 +56,12 @@ var (
 	defaultLogger *Logger
 )
 
-// Init inizializza il sistema di logging
+// Init imposta il livello minimo. I log non vanno più su file (nel container
+// erano temporanei e duplicavano stdout): passano tutti da slog, configurato con
+// gokit/logx in main.go (JSON, mascheramento di email, IP e token). logDir resta
+// per CleanOldLogs.
 func Init(level LogLevel, logDir string) error {
-	// Crea la directory dei log se non esiste
-	if err := os.MkdirAll(logDir, 0755); err != nil {
-		return fmt.Errorf("errore nella creazione della directory log: %v", err)
-	}
-
-	// Determina il file di log per oggi
-	today := time.Now().Format("2006-01-02")
-	logFile := filepath.Join(logDir, fmt.Sprintf("qr-menu-%s.log", today))
-
-	// Apri il file di log
-	file, err := os.OpenFile(logFile, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
-	if err != nil {
-		return fmt.Errorf("errore nell'apertura del file di log: %v", err)
-	}
-
-	// Crea il logger con output multiplo (console + file)
-	multiWriter := io.MultiWriter(os.Stdout, file)
-
-	defaultLogger = &Logger{
-		level:      level,
-		output:     multiWriter,
-		fileWriter: file,
-		logDir:     logDir,
-	}
-
-	// Log di inizializzazione
-	Info("Logger inizializzato", map[string]interface{}{
-		"level":    levelNames[level],
-		"log_dir":  logDir,
-		"log_file": logFile,
-	})
-
+	defaultLogger = &Logger{level: level, output: io.Discard, logDir: logDir}
 	return nil
 }
 
@@ -120,32 +93,45 @@ func getSource() string {
 	return fmt.Sprintf("%s:%d", filename, line)
 }
 
-// writeLog scrive una voce di log
+// writeLog scrive una voce di log tramite slog: ogni chiave di data diventa un
+// campo del gruppo "data", così il mascheramento di logx si applica campo per campo.
 func (l *Logger) writeLog(level LogLevel, message string, data map[string]interface{}, userID, ip, userAgent string) {
 	if level < l.level {
 		return
 	}
-
-	entry := LogEntry{
-		Timestamp: time.Now().UTC().Format(time.RFC3339),
-		Level:     levelNames[level],
-		Message:   message,
-		Source:    getSource(),
-		Data:      data,
-		UserID:    userID,
-		IP:        ip,
-		UserAgent: userAgent,
+	attrs := []any{slog.String("source", getSource())}
+	if len(data) > 0 {
+		keys := make([]string, 0, len(data))
+		for k := range data {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		group := make([]any, 0, len(keys))
+		for _, k := range keys {
+			group = append(group, slog.Any(k, data[k]))
+		}
+		attrs = append(attrs, slog.Group("data", group...))
 	}
-
-	// Serializza in JSON
-	jsonData, err := json.Marshal(entry)
-	if err != nil {
-		log.Printf("Errore nella serializzazione del log: %v", err)
-		return
+	if userID != "" {
+		attrs = append(attrs, slog.String("user_id", userID))
 	}
-
-	// Scrive nel output
-	fmt.Fprintf(l.output, "%s\n", string(jsonData))
+	if ip != "" {
+		attrs = append(attrs, slog.String("ip", ip)) // anonimizzato da logx
+	}
+	_ = userAgent // non registrato: non serve e aiuta a identificare la persona
+	slevel := slog.LevelInfo
+	switch level {
+	case DEBUG:
+		slevel = slog.LevelDebug
+	case WARN:
+		slevel = slog.LevelWarn
+	case ERROR, FATAL:
+		slevel = slog.LevelError
+	}
+	if level == FATAL {
+		attrs = append(attrs, slog.Bool("fatal", true))
+	}
+	slog.Default().Log(context.Background(), slevel, message, attrs...)
 }
 
 // Funzioni di logging pubbliche
