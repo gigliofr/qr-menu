@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="it">
 <head>
     <meta charset="UTF-8">
@@ -11,140 +11,6 @@
     <link rel="stylesheet" href="/static/css/icons.css">
     <link rel="stylesheet" href="/static/css/theme.css">
     <link rel="stylesheet" href="/static/css/platform.css">
-    <!-- Nested document fragment removed:
-    <!DOCTYPE html>
-    <html lang="it">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta name="theme-color" content="#0f172a">
-        <meta name="apple-mobile-web-app-capable" content="yes">
-        <meta name="apple-mobile-web-app-status-bar-style" content="default">
-        <title>{{.Restaurant.Name}} - Dashboard | QR Menu</title>
-        <link rel="manifest" href="/manifest.json">
-        <link rel="stylesheet" href="/static/css/design-system.css">
-        <link rel="stylesheet" href="/static/css/components.css">
-        <link rel="stylesheet" href="/static/css/icons.css">
-        <link rel="stylesheet" href="/static/css/theme.css">
-        <link rel="stylesheet" href="/static/css/platform.css">
-    </head>
-    <body>
-        <a class="skip-to-main" href="#main">Vai al contenuto principale</a>
-        <header class="navbar">
-            <div class="container flex-between">
-                <a class="navbar-brand" href="/admin">🍽️ QR Menu</a>
-                <div class="flex items-center gap-md">
-                    <button class="icon-btn" id="sidebarToggle" aria-label="Toggle sidebar">
-                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-                    </button>
-                    <div class="nav-user">
-                        <span class="text-sm text-muted">{{.User.Email}}</span>
-                    </div>
-                </div>
-            </div>
-        </header>
-
-        <div class="container" style="display: grid; grid-template-columns: 260px 1fr; gap: var(--spacing-lg);">
-            <!-- Sidebar -->
-            <aside id="sidebar" class="card card-compact" style="height: calc(100vh - 96px); position: sticky; top: 80px;">
-                <nav class="nav-list">
-                    <ul style="list-style:none; padding:0;">
-                        <li style="margin-bottom: var(--spacing-sm);"><a class="nav-link" href="/admin">Dashboard</a></li>
-                        <li style="margin-bottom: var(--spacing-sm);"><a class="nav-link" href="/admin/menus">Menu</a></li>
-                        <li style="margin-bottom: var(--spacing-sm);"><a class="nav-link" href="/admin/orders">Ordini</a></li>
-                        <li style="margin-bottom: var(--spacing-sm);"><a class="nav-link" href="/admin/settings">Impostazioni</a></li>
-                    </ul>
-                </nav>
-            </aside>
-
-            <!-- Main -->
-            <main id="main">
-                <section class="card card-flat mb-md">
-                    <div class="card-body">
-                        <div class="flex-between">
-                            <div>
-                                <h1 class="h2">Dashboard</h1>
-                                <p class="text-muted">Panoramica rapida delle metriche</p>
-                            </div>
-                            <div class="flex gap-md">
-                                <button class="btn btn-secondary">Esporta</button>
-                                <button class="btn btn-primary">Nuovo Menu</button>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <section class="grid grid-3 mb-"
-                         style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--spacing-md); margin-bottom: var(--spacing-lg);">
-                    <div class="card">
-                        <div class="card-body">
-                            <h3 class="h3">Visite Oggi</h3>
-                            <div class="h1">1,234</div>
-                            <div class="text-muted">+5% rispetto a ieri</div>
-                        </div>
-                    </div>
-                    <div class="card">
-                        <div class="card-body">
-                            <h3 class="h3">Ordini</h3>
-                            <div class="h1">42</div>
-                            <div class="text-muted">Nuovi ordini oggi</div>
-                        </div>
-                    </div>
-                    <div class="card">
-                        <div class="card-body">
-                            <h3 class="h3">Entrate</h3>
-                            <div class="h1">€1,230</div>
-                            <div class="text-muted">Entrate stimate</div>
-                        </div>
-                    </div>
-                </section>
-
-                <section class="card">
-                    <div class="card-header">
-                        <h3 class="h3">Menu Recenti</h3>
-                    </div>
-                    <div class="card-body">
-                        <!-- Placeholder table -->
-                        <div style="overflow:auto;">
-                            <table style="width:100%; border-collapse: collapse;">
-                                <thead style="text-align:left; color:var(--color-text-secondary); font-weight:600;">
-                                    <tr>
-                                        <th style="padding:12px; border-bottom:1px solid var(--color-border-light);">Nome</th>
-                                        <th style="padding:12px; border-bottom:1px solid var(--color-border-light);">Creato</th>
-                                        <th style="padding:12px; border-bottom:1px solid var(--color-border-light);">Visite</th>
-                                        <th style="padding:12px; border-bottom:1px solid var(--color-border-light);">Azioni</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {{range .Menus}}
-                                    <tr>
-                                        <td style="padding:12px; border-bottom:1px solid var(--color-border-light);">{{.Name}}</td>
-                                        <td style="padding:12px; border-bottom:1px solid var(--color-border-light);">{{.CreatedAt}}</td>
-                                        <td style="padding:12px; border-bottom:1px solid var(--color-border-light);">{{.Visits}}</td>
-                                        <td style="padding:12px; border-bottom:1px solid var(--color-border-light);">
-                                            <a class="btn btn-secondary btn-sm" href="/admin/menus/edit/{{.ID}}">Modifica</a>
-                                        </td>
-                                    </tr>
-                                    {{end}}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </section>
-            </main>
-        </div>
-
-        <script>
-            // Sidebar toggle for small screens
-            const sidebar = document.getElementById('sidebar');
-            const toggle = document.getElementById('sidebarToggle');
-            toggle.addEventListener('click', () => {
-                sidebar.style.display = (sidebar.style.display === 'none' || getComputedStyle(sidebar).display === 'none') ? 'block' : 'none';
-            });
-        </script>
-    </body>
-    </html>
-    -->
     <style>
         .header {
             padding: 50px;
@@ -590,30 +456,31 @@
 
         <!-- Menu Attivo -->
         {{if .ActiveMenuID}}
-            {{$activeMenu := index .Menus .ActiveMenuID}}
-            {{if $activeMenu}}
+            {{range .Menus}}
+            {{if eq .ID $.ActiveMenuID}}
             <div class="active-menu-section">
                 <h3>🎯 Menu Attivo per QR Code</h3>
                 <div style="display: grid; grid-template-columns: 1fr auto; gap: 30px; align-items: center;">
                     <div>
-                        <h4 style="font-size: 1.5rem; margin-bottom: 10px;">{{$activeMenu.Name}}</h4>
-                        <p style="margin-bottom: 10px; color: var(--text-secondary);">{{$activeMenu.Description}}</p>
-                        <p><strong>Categorie:</strong> {{len $activeMenu.Categories}}{{if not $activeMenu.UpdatedAt.IsZero}} | <strong>Aggiornato:</strong> {{$activeMenu.UpdatedAt.Format "02/01/2006 15:04"}}{{end}}</p>
+                        <h4 style="font-size: 1.5rem; margin-bottom: 10px;">{{.Name}}</h4>
+                        <p style="margin-bottom: 10px; color: var(--text-secondary);">{{.Description}}</p>
+                        <p><strong>Categorie:</strong> {{len .Categories}}{{if not .UpdatedAt.IsZero}} | <strong>Aggiornato:</strong> {{.UpdatedAt.Format "02/01/2006 15:04"}}{{end}}</p>
                     </div>
-                    {{if $activeMenu.QRCodePath}}
+                    {{if .QRCodePath}}
                     <div style="text-align: center;">
-                        <img src="/{{$activeMenu.QRCodePath}}" alt="QR Code Attivo" class="qr-code">
+                        <img src="/{{.QRCodePath}}" alt="QR Code Attivo" class="qr-code">
                         <p style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 10px;">QR Code Attivo</p>
                     </div>
                     {{end}}
                 </div>
                 <div style="margin-top: 25px; display: flex; gap: 15px; flex-wrap: wrap;">
-                    <a href="/menu/{{.ActiveMenuID}}" target="_blank" class="btn btn-primary">👁️ Visualizza Menu</a>
-                    <a href="/admin/menu/{{.ActiveMenuID}}" class="btn btn-warning">✏️ Modifica</a>
-                    <a href="/menu/{{.ActiveMenuID}}/share" class="btn btn-share">📤 Condividi</a>
-                    <button onclick="copyToClipboard('{{.BaseURL}}/menu/{{.ActiveMenuID}}')" class="btn btn-info">📋 Copia Link</button>
+                    <a href="/menu/{{$.ActiveMenuID}}" target="_blank" class="btn btn-primary">👁️ Visualizza Menu</a>
+                    <a href="/admin/menu/{{$.ActiveMenuID}}" class="btn btn-warning">✏️ Modifica</a>
+                    <a href="/menu/{{$.ActiveMenuID}}/share" class="btn btn-share">📤 Condividi</a>
+                    <button onclick="copyToClipboard('{{$.BaseURL}}/menu/{{$.ActiveMenuID}}')" class="btn btn-info">📋 Copia Link</button>
                 </div>
             </div>
+            {{end}}
             {{end}}
         {{else}}
         <div class="active-menu-section">
