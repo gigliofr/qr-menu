@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"log/slog"
 	"net"
 	"net/http"
 	"os"
@@ -18,6 +19,7 @@ import (
 	"qr-menu/pkg/app"
 	pkgmw "qr-menu/pkg/middleware"
 
+	"github.com/gigliofr/gokit/analyticsx"
 	"github.com/gigliofr/gokit/logx"
 	"github.com/gigliofr/gokit/httpx"
 	"github.com/gigliofr/gokit/notifyx"
@@ -138,10 +140,13 @@ func main() {
 		"api_health": "http://localhost:" + port + "/api/v1/health",
 	})
 
+	siteAnalytics := analyticsx.FromEnv(slog.Default())
+	defer siteAnalytics.Close(context.Background())
+
 	// Avvia server con timeout (gokit/httpx) e arresto ordinato su SIGTERM:
 	// prima http.ListenAndServe non aveva timeout e i defer non venivano mai eseguiti.
 	ops.Started("1.0.0")
-	if err := httpx.Run(ctx, httpx.NewServer(":"+port, router), 10*time.Second); err != nil {
+	if err := httpx.Run(ctx, httpx.NewServer(":"+port, siteAnalytics.Middleware(router)), 10*time.Second); err != nil {
 		ops.Error("server", "server HTTP arrestato per errore", err)
 		ops.Flush()
 		logger.Error("Server failed", map[string]interface{}{"error": err.Error()})
