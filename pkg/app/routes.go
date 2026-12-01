@@ -81,6 +81,13 @@ func registerProtectedRoutes(r *mux.Router, routes []RouteDefinition) {
 
 func setupPublicRoutes(r *mux.Router) {
 	// PWA/public app shell files
+	r.HandleFunc("/favicon.svg", func(w http.ResponseWriter, req *http.Request) {
+		http.ServeFile(w, req, "./static/favicon.svg")
+	}).Methods("GET")
+	r.HandleFunc("/favicon.ico", func(w http.ResponseWriter, req *http.Request) {
+		w.Header().Set("Content-Type", "image/svg+xml")
+		http.ServeFile(w, req, "./static/favicon.svg")
+	}).Methods("GET")
 	r.HandleFunc("/manifest.json", func(w http.ResponseWriter, req *http.Request) {
 		http.ServeFile(w, req, "./static/manifest.json")
 	}).Methods("GET")
