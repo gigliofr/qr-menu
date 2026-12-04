@@ -3,7 +3,7 @@ module qr-menu
 go 1.26.0
 
 require (
-	github.com/gigliofr/gokit v0.7.0
+	github.com/gigliofr/gokit v0.7.1
 	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/google/uuid v1.6.0
 	github.com/gorilla/mux v1.8.1
