@@ -2,6 +2,8 @@ module qr-menu
 
 go 1.26.0
 
+toolchain go1.26.12
+
 require (
 	github.com/gigliofr/gokit v0.8.0
 	github.com/google/uuid v1.6.0
