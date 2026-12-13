@@ -20,8 +20,8 @@ import (
 	pkgmw "qr-menu/pkg/middleware"
 
 	"github.com/gigliofr/gokit/analyticsx"
-	"github.com/gigliofr/gokit/logx"
 	"github.com/gigliofr/gokit/httpx"
+	"github.com/gigliofr/gokit/logx"
 	"github.com/gigliofr/gokit/notifyx"
 )
 
@@ -31,14 +31,14 @@ func main() {
 	if lvl := os.Getenv("LOG_LEVEL"); lvl == "DEBUG" {
 		logLevel = logger.DEBUG
 	}
-	
+
 	// Su Railway/Cloud usa directory temporanea, in locale usa ./logs
 	logDir := "./logs"
 	if os.Getenv("PORT") != "" {
 		// In produzione (Railway) usa /tmp per i log
 		logDir = "/tmp/logs"
 	}
-	
+
 	// Log JSON in produzione con email, IP e token mascherati (gokit/logx):
 	// passano da qui log.Printf e il logger interno.
 	logx.Setup("qr-menu")
@@ -52,16 +52,16 @@ func main() {
 	pkgmw.PanicHook = ops.PanicHook()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	
+
 	logger.Info("🚀 QR Menu System starting...", map[string]interface{}{
 		"version": "1.0.0",
 		"env":     os.Getenv("PORT") != "",
 	})
-	
+
 	// Connetti a MongoDB Atlas (OBBLIGATORIO)
 	log.Println("🔄 Connessione a MongoDB Atlas...")
 	logger.Info("Connessione a MongoDB Atlas", nil)
-	
+
 	if err := db.Connect(); err != nil {
 		errMsg := fmt.Sprintf("❌ Errore connessione MongoDB: %v\n\n"+
 			"Configura le variabili d'ambiente:\n"+
@@ -81,11 +81,11 @@ func main() {
 		ops.Watch(ctx, "MongoDB", time.Minute, db.MongoInstance.Ping)
 	}
 	logger.Info("✅ MongoDB connesso con successo", nil)
-	
+
 	// Carica i template HTML (con embed per Railway)
 	log.Println("🔄 Caricamento template HTML...")
 	InitTemplates()
-	
+
 	defer func() {
 		if db.MongoInstance != nil {
 			db.MongoInstance.Disconnect()
@@ -168,13 +168,13 @@ func httpsRedirectMiddleware(next http.Handler) http.Handler {
 			return
 		}
 
-			target := "https://" + r.Host + r.URL.Path
-			if r.URL.RawQuery != "" {
-				target += "?" + r.URL.RawQuery
-			}
-			http.Redirect(w, r, target, http.StatusMovedPermanently)
-			return
-		
+		target := "https://" + r.Host + r.URL.Path
+		if r.URL.RawQuery != "" {
+			target += "?" + r.URL.RawQuery
+		}
+		http.Redirect(w, r, target, http.StatusMovedPermanently)
+		return
+
 	})
 }
 
