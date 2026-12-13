@@ -64,10 +64,14 @@ func Connect() error {
 		log.Println("✓ MongoDB configurato con autenticazione standard, nessun certificato client richiesto")
 	}
 
-	// Opzioni di connessione
-	opts := options.Client().
-		SetTLSConfig(tlsConfig).
-		SetServerSelectionTimeout(5 * time.Second)
+	// Opzioni di connessione: TLS solo dove serve (Atlas, tls=true, X.509),
+	// così un Mongo locale o di CI senza TLS è raggiungibile.
+	opts := options.Client().SetServerSelectionTimeout(5 * time.Second)
+	if needsTLS(mongoURI) {
+		opts.SetTLSConfig(tlsConfig)
+	} else {
+		log.Println("✓ MongoDB senza TLS (URI mongodb:// senza tls=true)")
+	}
 
 	// Connessione + ping sul primario (gokit/mongox chiude il client se il ping fallisce)
 	client, err := mongox.Connect(ctx, mongoURI, mongox.WithAppName("qr-menu"), mongox.WithClientOptions(opts))
@@ -97,6 +101,22 @@ func Connect() error {
 
 	log.Println("✓ Connesso a MongoDB Atlas")
 	return nil
+}
+
+// needsTLS dice se la connessione va cifrata: sempre con mongodb+srv:// (Atlas)
+// e con X.509, altrimenti solo se l'URI chiede tls=true o ssl=true.
+func needsTLS(mongoURI string) bool {
+	uri := strings.ToLower(mongoURI)
+	if strings.HasPrefix(uri, "mongodb+srv://") || usesX509Auth(uri) {
+		return true
+	}
+	_, query, _ := strings.Cut(uri, "?")
+	for _, kv := range strings.Split(query, "&") {
+		if kv == "tls=true" || kv == "ssl=true" {
+			return true
+		}
+	}
+	return false
 }
 
 func usesX509Auth(mongoURI string) bool {

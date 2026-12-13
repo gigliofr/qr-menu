@@ -178,6 +178,19 @@ go test ./pkg/cache/...
 go test ./pkg/middleware/...
 ```
 
+Il test di integrazione MongoDB (`mongodb_integration_test.go`) gira solo se è impostato
+`MONGODB_TEST_URI`: crea un database `qrmenu_test_*` e lo cancella alla fine. Nel CI usa un
+servizio `mongo:7`; in locale:
+
+```powershell
+docker run -d --rm --name qr-mongo-test -p 27098:27017 mongo:7
+$env:MONGODB_TEST_URI="mongodb://localhost:27098"; go test -count=1 -run TestMongoDBConnection -v .
+docker stop qr-mongo-test
+```
+
+Con un URI `mongodb://` senza `tls=true` la connessione è in chiaro (Mongo locale o di CI);
+`mongodb+srv://` (Atlas), `tls=true` e X.509 usano sempre TLS.
+
 **Test Coverage**: ~85% (core packages)
 
 ---
