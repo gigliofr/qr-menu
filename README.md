@@ -3,8 +3,8 @@
 Sistema di gestione menu digitali con codici QR per ristoranti. Semplice, solido, production-ready.
 
 **Versione:** 3.0.0 Simplified  
-**Stack:** Go 1.24 + MongoDB Atlas  
-**Deploy:** Railway.app / Coolify  
+**Stack:** Go 1.26 + MongoDB Atlas  
+**Deploy:** Coolify  
 **Status:** 🚧 Progetto personale non commerciale - Beta testing
 
 ---
@@ -23,7 +23,7 @@ Sistema di gestione menu digitali con codici QR per ristoranti. Semplice, solido
 
 ---
 
-## 🚀 Deploy su Railway o Coolify (Produzione)
+## 🚀 Deploy su Coolify (Produzione)
 
 ### 1. Setup MongoDB Atlas
 
@@ -33,21 +33,7 @@ Sistema di gestione menu digitali con codici QR per ristoranti. Semplice, solido
 4. Consigliato per Coolify: crea un utente con password
 5. Se vuoi usare X.509, scarica il certificato PEM (include certificate + private key)
 
-### 2. Setup Railway
-
-1. Vai su [Railway.app](https://railway.app) e crea progetto
-2. Collega repository GitHub: `https://github.com/gigliofr/qr-menu`
-3. Configura variabili d'ambiente:
-
-```bash
-MONGODB_URI=mongodb+srv://user:password@cluster0.XXXXX.mongodb.net/qr-menu?retryWrites=true&w=majority
-MONGODB_DB_NAME=qr-menu
-SESSION_SECRET=change_me_in_production_min_32_chars
-```
-
-**⚠️ IMPORTANTE:** Se usi X.509, aggiungi anche `MONGODB_CERT_CONTENT` oppure monta il file PEM e usa `MONGODB_CERT_PATH`.
-
-### 2b. Setup Coolify
+### 2. Setup Coolify
 
 1. Crea un nuovo servizio dal repository GitHub.
 2. Assicurati che Coolify rilevi il `Dockerfile` nella root del progetto.
@@ -66,16 +52,17 @@ PORT=8080
 
 ### 3. Deploy Automatico
 
-Push su GitHub → Railway rileva automaticamente Dockerfile → Build & Deploy! 🎉
+Push su `main` → il webhook di GitHub avvia la build del `Dockerfile` su Coolify.
+Il `HEALTHCHECK` del Dockerfile (`/api/v1/health`) fa passare il traffico al nuovo container solo quando risponde.
 
-**URL Pubblico**: `https://qr-menu-production-XXXX.up.railway.app`
+**URL Pubblico**: `https://qr-menu.geniuscrafters.it`
 
 ---
 
 ## 🏠 Sviluppo Locale
 
 ### Prerequisiti
-- Go 1.24+
+- Go 1.26+
 - MongoDB Atlas account
 - Certificato X.509 (`.pem`) solo se usi autenticazione X.509
 
@@ -141,18 +128,15 @@ qr-menu/
 ├── db/                  # MongoDB layer
 │   ├── mongo.go         # Connection & CRUD
 │   └── mongo_features.go
-├── api/                 # REST API handlers
-│   ├── auth.go
-│   ├── menu.go
-│   ├── restaurant.go
-│   └── router.go
 ├── handlers/            # HTTP handlers
 ├── models/              # Data models
 ├── pkg/                 # Core packages
 │   ├── app/             # App initialization
 │   ├── cache/           # Response caching
-│   ├── middleware/      # HTTP middlewares
-│   └── routing/         # Router setup
+│   ├── errors/          # Errori e circuit breaker
+│   ├── http/            # Helper di risposta
+│   ├── metrics/         # Metriche di business
+│   └── middleware/      # HTTP middlewares
 ├── security/            # Security (rate limit, audit, GDPR)
 ├── analytics/           # Analytics & metrics
 ├── logger/              # Structured logging
@@ -200,14 +184,14 @@ go test ./pkg/middleware/...
 
 ## 📊 Monitoring
 
-### Railway Dashboard
-- Build logs: Railway Project → Deployments → Build Logs
-- Runtime logs: Railway Project → Deployments → View Logs
-- Metrics: CPU, Memory, Network usage
+### Coolify e Grafana
+- Build e log del container: Coolify → qr-menu → Deployments / Logs
+- Log storici: Grafana Cloud (Loki), `{job="qr-menu"}`
+- Disponibilità: Uptime Kuma
 
 ### Health Check
 ```bash
-curl https://your-app.up.railway.app/api/v1/health
+curl https://qr-menu.geniuscrafters.it/api/v1/health
 ```
 
 **Expected Response:**
@@ -260,7 +244,6 @@ Per modifiche:
 ## 📞 Support
 
 **Issues**: [GitHub Issues](https://github.com/gigliofr/qr-menu/issues)  
-**Railway Project**: [https://railway.com/project/6c597b1a-4973-48af-bd4e-818e88568bab](https://railway.com/project/6c597b1a-4973-48af-bd4e-818e88568bab)
 
 ---
 
