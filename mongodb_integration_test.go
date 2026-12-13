@@ -1,10 +1,9 @@
-//go:build integration
-// +build integration
-
 package main
 
 import (
 	"context"
+	"fmt"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -28,9 +27,15 @@ func TestMongoDBConnection(t *testing.T) {
 	t.Log("\n📡 Step 1: Verifica Connessione MongoDB Atlas")
 	t.Log(subSeparator)
 
-	t.Log("Cluster: cluster0.b9jfwmr.mongodb.net")
-	t.Log("Database: qr-menu")
-	t.Log("Authentication: X.509 Certificate")
+	// Gira solo con un Mongo usa e getta: MONGODB_TEST_URI (mai la produzione).
+	uri := os.Getenv("MONGODB_TEST_URI")
+	if uri == "" {
+		t.Skip("MONGODB_TEST_URI non impostato: test di integrazione MongoDB saltato")
+	}
+	dbName := fmt.Sprintf("qrmenu_test_%d", time.Now().UnixNano())
+	t.Setenv("MONGODB_URI", uri)
+	t.Setenv("MONGODB_DB_NAME", dbName)
+	t.Log("Database: " + dbName)
 
 	err := db.Connect()
 	if err != nil {
@@ -38,6 +43,13 @@ func TestMongoDBConnection(t *testing.T) {
 	}
 
 	defer db.MongoInstance.Disconnect()
+	defer func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		if err := db.MongoInstance.DB.Drop(ctx); err != nil {
+			t.Logf("drop del database di test: %v", err)
+		}
+	}()
 
 	t.Log("✅ CONNESSIONE VERIFICATA!")
 
