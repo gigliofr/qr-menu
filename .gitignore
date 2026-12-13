@@ -57,3 +57,6 @@ storage/
 handlers/storage/
 session_key.txt
 temp_login.html
+
+# Node
+node_modules/
