@@ -172,6 +172,34 @@ jobs:
         env:
           BASE_URL: http://localhost:8080
 
+      # Se l'E2E fallisce: il processo è ancora vivo? Cosa ha scritto prima di
+      # morire? (13/12/2026 l'app è caduta pochi secondi dopo l'avvio e il log
+      # è andato perso.)
+      - name: Diagnostica app (se fallisce)
+        if: failure()
+        run: |
+          if [ -f app.pid ] && kill -0 "$(cat app.pid)" 2>/dev/null; then
+            echo "Processo app ancora attivo (pid $(cat app.pid))"
+          else
+            echo "::error::Processo app terminato durante i test"
+          fi
+          echo "--- app.log (ultime 200 righe) ---"
+          tail -n 200 app.log || true
+          echo "--- dmesg (OOM killer) ---"
+          sudo dmesg 2>/dev/null | grep -iE "killed process|out of memory" | tail -n 20 || true
+
+      - name: Risultati Playwright (se fallisce)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: |
+            test-results/
+            tests/e2e/test-results/
+            app.log
+          retention-days: 7
+          if-no-files-found: ignore
+
       - name: Cleanup
         if: always()
         run: |
