@@ -66,72 +66,6 @@
             font-size: 1em;
             font-weight: bold;
             text-decoration: none;
-            /*
-            <!DOCTYPE html>
-            <html lang="it">
-            <head>
-                <meta charset="utf-8">
-                <meta name="viewport" content="width=device-width, initial-scale=1">
-                <title>Modifica Menu - QR Menu</title>
-    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
-                <link rel="stylesheet" href="/static/css/design-system.css">
-                <link rel="stylesheet" href="/static/css/components.css">
-                <link rel="stylesheet" href="/static/css/icons.css">
-                <link rel="stylesheet" href="/static/css/theme.css">
-                <link rel="stylesheet" href="/static/css/platform.css">
-            </head>
-            <body>
-                <div class="container">
-                    <header class="navbar mb-md">
-                        <div class="container flex-between">
-                            <a class="navbar-brand" href="/admin">🍽️ QR Menu</a>
-                            <div>
-                                <a class="nav-link" href="/admin/menus">Torna ai Menù</a>
-                            </div>
-                        </div>
-                    </header>
-
-                    <main>
-                        <section class="card">
-                            <div class="card-header">
-                                <h2 class="h2">Modifica Menu</h2>
-                            </div>
-                            <form class="card-body" method="POST" action="/admin/menus/{{.Menu.ID}}/update" enctype="multipart/form-data">
-                                <div class="form-group">
-                                    <label for="name">Nome del Menu <span class="required">*</span></label>
-                                    <input id="name" name="name" type="text" value="{{.Menu.Name}}" required />
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="description">Descrizione</label>
-                                    <textarea id="description" name="description">{{.Menu.Description}}</textarea>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="image">Immagine di copertina</label>
-                                    <input id="image" name="image" type="file" accept="image/*" />
-                                    <small class="form-text">Lascia vuoto per mantenere l'immagine attuale</small>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="visibility">Visibilità</label>
-                                    <select id="visibility" name="visibility">
-                                        <option value="public" {{if eq .Menu.Visibility "public"}}selected{{end}}>Pubblico</option>
-                                        <option value="private" {{if eq .Menu.Visibility "private"}}selected{{end}}>Privato</option>
-                                    </select>
-                                </div>
-
-                                <div class="card-footer">
-                                    <button type="submit" class="btn btn-primary">Salva</button>
-                                    <a href="/admin/menus" class="btn btn-secondary">Annulla</a>
-                                </div>
-                            </form>
-                        </section>
-                    </main>
-                </div>
-            </body>
-            </html>
-            */
             transform: translateY(-3px);
             box-shadow: 0 10px 25px rgba(0,0,0,0.2);
         }
@@ -309,7 +243,7 @@
                                     Disponibile
                                 </label>
                                 <button type="submit" class="btn" style="background: #27ae60; color: white; padding: 6px 10px; font-size: 0.8em;">💾 Salva</button>
-                                <button type="button" onclick="cancelEdit('{{.ID}}')" class="btn" style="background: #95a5a6; color: white; padding: 6px 10px; font-size: 0.8em;">❌ Annulla</button>
+                                <button type="button" data-action="cancelEdit" data-item-id="{{.ID}}" class="btn" style="background: #95a5a6; color: white; padding: 6px 10px; font-size: 0.8em;">❌ Annulla</button>
                             </form>
                         </div>
                         
@@ -319,13 +253,13 @@
                                 <img src="/{{.ImageURL}}" alt="{{.Name}}" style="max-width: 80px; max-height: 80px; border-radius: 8px; object-fit: cover; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
                             </div>
                             {{end}}
-                            <button onclick="editItem('{{.ID}}')" class="btn" style="background: #3498db; color: white; font-size: 0.8em; padding: 5px 8px;" title="Modifica piatto">✏️ Modifica</button>
-                            <button onclick="uploadImage('{{$.Menu.ID}}', '{{$category.ID}}', '{{.ID}}')" class="btn" style="background: #9b59b6; color: white; font-size: 0.8em; padding: 5px 8px;" title="Carica immagine">📷 Foto</button>
+                            <button data-action="editItem" data-item-id="{{.ID}}" class="btn" style="background: #3498db; color: white; font-size: 0.8em; padding: 5px 8px;" title="Modifica piatto">✏️ Modifica</button>
+                            <button data-action="uploadImage" data-menu-id="{{$.Menu.ID}}" data-category-id="{{$category.ID}}" data-item-id="{{.ID}}" class="btn" style="background: #9b59b6; color: white; font-size: 0.8em; padding: 5px 8px;" title="Carica immagine">📷 Foto</button>
                             <form method="POST" action="/admin/menu/{{$.Menu.ID}}/category/{{$category.ID}}/item/{{.ID}}/duplicate" style="display: inline;">
                                 <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
                                 <button type="submit" class="btn" style="background: #f39c12; color: white; font-size: 0.8em; padding: 5px 8px;" title="Duplica questo piatto">📋 Duplica</button>
                             </form>
-                            <form method="POST" action="/admin/menu/{{$.Menu.ID}}/category/{{$category.ID}}/item/{{.ID}}/delete" style="display: inline;" onsubmit="return confirm('Sicuro di voler eliminare questo piatto?');">
+                            <form method="POST" action="/admin/menu/{{$.Menu.ID}}/category/{{$category.ID}}/item/{{.ID}}/delete" style="display: inline;" data-confirm="Sicuro di voler eliminare questo piatto?">
                                 <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
                                 <button type="submit" class="btn" style="background: #e74c3c; color: white; font-size: 0.8em; padding: 5px 8px;" title="Elimina piatto">🗑️ Elimina</button>
                             </form>
@@ -344,83 +278,6 @@
         </div>
     {{end}}
 
-    <script>
-    function editItem(itemId) {
-        const itemDiv = document.getElementById('item-' + itemId);
-        const displayDiv = itemDiv.querySelector('.item-display');
-        const editDiv = itemDiv.querySelector('.item-edit-form');
-        
-        displayDiv.style.display = 'none';
-        editDiv.style.display = 'flex';
-    }
-    
-    function cancelEdit(itemId) {
-        const itemDiv = document.getElementById('item-' + itemId);
-        const displayDiv = itemDiv.querySelector('.item-display');
-        const editDiv = itemDiv.querySelector('.item-edit-form');
-        
-        displayDiv.style.display = 'block';
-        editDiv.style.display = 'none';
-    }
-    
-    function uploadImage(menuId, categoryId, itemId) {
-        const csrfToken = '{{.CSRFToken}}';
-        const input = document.createElement('input');
-        input.type = 'file';
-        input.accept = 'image/*';
-        input.multiple = false;
-        
-        input.onchange = function(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            
-            // Validazione file
-            if (!file.type.startsWith('image/')) {
-                alert('Per favore seleziona un file immagine valido.');
-                return;
-            }
-            
-            if (file.size > 5 * 1024 * 1024) { // 5MB
-                alert('Il file è troppo grande. Massimo 5MB.');
-                return;
-            }
-            
-            // Crea form per upload
-            const formData = new FormData();
-            formData.append('image', file);
-            formData.append('csrf_token', csrfToken);
-            
-            const uploadUrl = `/admin/menu/${menuId}/category/${categoryId}/item/${itemId}/upload-image`;
-            
-            // Mostra indicatore di caricamento
-            const button = event.target;
-            const originalText = button.innerHTML;
-            button.innerHTML = '⏳ Caricamento...';
-            button.disabled = true;
-            
-            fetch(uploadUrl, {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => {
-                if (response.ok) {
-                    // Ricarica la pagina per mostrare l'immagine
-                    location.reload();
-                } else {
-                    throw new Error('Errore nel caricamento');
-                }
-            })
-            .catch(error => {
-                console.error('Errore:', error);
-                alert('Errore nel caricamento dell\'immagine. Riprova.');
-                button.innerHTML = originalText;
-                button.disabled = false;
-            });
-        };
-        
-        input.click();
-    }
-    </script>
 
     {{if .Menu.IsCompleted}}
     <div class="qr-section">
@@ -437,7 +294,7 @@
                     <p><strong>Link Pubblico del Menu:</strong></p>
                     <div style="display: flex; align-items: center; gap: 10px; margin: 10px 0;">
                         <input type="text" value="http://localhost:8080/menu/{{.Menu.ID}}" readonly style="flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 4px; background: white; font-family: monospace; font-size: 0.9em;">
-                        <button onclick="copyToClipboard('http://localhost:8080/menu/{{.Menu.ID}}')" class="btn" style="background: #27ae60; color: white; padding: 8px 12px; font-size: 0.8em;">📋 Copia</button>
+                        <button data-action="copyMenuLink" data-menu-id="{{.Menu.ID}}" class="btn" style="background: #27ae60; color: white; padding: 8px 12px; font-size: 0.8em;">📋 Copia</button>
                     </div>
                     <div style="margin-top: 15px;">
                         <a href="/menu/{{.Menu.ID}}" target="_blank" class="btn btn-primary">👁️ Visualizza Menu Pubblico</a>
@@ -446,35 +303,15 @@
             </div>
         </div>
     </div>
-    <script>
-    function copyToClipboard(text) {
-        navigator.clipboard.writeText(text).then(function() {
-            alert('Link copiato negli appunti!');
-        }, function(err) {
-            console.error('Errore nella copia: ', err);
-            // Fallback per browser più vecchi
-            const textArea = document.createElement("textarea");
-            textArea.value = text;
-            document.body.appendChild(textArea);
-            textArea.focus();
-            textArea.select();
-            try {
-                document.execCommand('copy');
-                alert('Link copiato negli appunti!');
-            } catch (err) {
-                alert('Impossibile copiare automaticamente. Copia manualmente: ' + text);
-            }
-            document.body.removeChild(textArea);
-        });
-    }
-    </script>
+    <script src="/static/js/actions.js"></script>
+    <script src="/static/js/pages/edit-menu.js"></script>
     {{else}}
     <div class="qr-section">
         <h3>🎯 Finalizza Menu</h3>
         <p>Una volta soddisfatto del menu, completalo per generare il QR code e renderlo accessibile ai clienti.</p>
         <form method="POST" action="/admin/menu/{{.Menu.ID}}/complete">
             <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
-            <button type="submit" class="btn btn-warning" onclick="return confirm('Sicuro di voler completare questo menu? Verrà generato il QR code e il menu diventerà pubblico.')">🎯 Completa Menu e Genera QR Code</button>
+            <button type="submit" class="btn btn-warning" data-confirm="Sicuro di voler completare questo menu? Verrà generato il QR code e il menu diventerà pubblico.">🎯 Completa Menu e Genera QR Code</button>
         </form>
     </div>
     {{end}}

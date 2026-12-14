@@ -34,17 +34,18 @@ type SecurityHeadersConfig struct {
 }
 
 // DefaultContentSecurityPolicy returns the application-wide CSP.
-// It allows the existing inline styles/scripts and the Google Fonts resources used by templates.
+// Gli script vengono solo da file del sito (static/js): niente script o
+// gestori inline, le azioni passano da data-action e data-confirm
+// (static/js/actions.js). Gli stili inline restano ammessi, con Google Fonts.
 func DefaultContentSecurityPolicy() string {
 	return "default-src 'self'; " +
-		"script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com; " +
+		"script-src 'self'; " +
 		"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
 		"style-src-elem 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
 		"style-src-attr 'unsafe-inline'; " +
 		"img-src 'self' data: https:; " +
 		"font-src 'self' data: https://fonts.gstatic.com; " +
-		"connect-src 'self' https://api.stripe.com; " +
-		"frame-src https://js.stripe.com; " +
+		"connect-src 'self'; " +
 		"object-src 'none'; " +
 		"base-uri 'self'; " +
 		"form-action 'self'; " +

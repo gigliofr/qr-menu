@@ -37,14 +37,14 @@ func TestLegalPagesFromContentHub(t *testing.T) {
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "<h1>Titolo privacy</h1>") || !strings.Contains(rec.Body.String(), "Mario Rossi") {
 		t.Fatalf("privacy: %d %s", rec.Code, rec.Body.String())
 	}
-	if strings.Contains(rec.Body.String(), "openCookieSettings()") {
+	if strings.Contains(rec.Body.String(), `data-action="openCookieSettings"`) {
 		t.Fatal("il pannello cookie deve comparire solo nella cookie policy")
 	}
 
 	rec = httptest.NewRecorder()
 	CookiePolicyHandler(rec, httptest.NewRequest(http.MethodGet, "/cookie-policy", nil))
 	out := rec.Body.String()
-	if !strings.Contains(out, `class="consent-box"`) || strings.Contains(out, "[[pannello-cookie]]") || !strings.Contains(out, "function rejectAllCookies") {
+	if !strings.Contains(out, `class="consent-box"`) || strings.Contains(out, "[[pannello-cookie]]") || !strings.Contains(out, "/static/js/pages/cookie-panel.js") {
 		t.Fatalf("pannello cookie non inserito: %s", out)
 	}
 

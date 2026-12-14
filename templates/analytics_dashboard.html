@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Analytics Dashboard - {{.Restaurant.Name}}</title>
     <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/static/js/lib/chart.umd.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         * {
@@ -327,14 +327,14 @@
             
             <div class="date-selector">
                 <span>Periodo:</span>
-                <button class="date-btn active" onclick="loadData(7)">7 giorni</button>
-                <button class="date-btn" onclick="loadData(30)">30 giorni</button>
-                <button class="date-btn" onclick="loadData(90)">90 giorni</button>
+                <button class="date-btn active" data-action="loadData" data-days="7">7 giorni</button>
+                <button class="date-btn" data-action="loadData" data-days="30">30 giorni</button>
+                <button class="date-btn" data-action="loadData" data-days="90">90 giorni</button>
             </div>
             
             <div class="export-controls">
-                <button class="export-btn" onclick="exportToPDF()">📄 Esporta PDF</button>
-                <button class="export-btn" onclick="exportToCSV()">📊 Esporta CSV</button>
+                <button class="export-btn" data-action="exportToPDF">📄 Esporta PDF</button>
+                <button class="export-btn" data-action="exportToCSV">📊 Esporta CSV</button>
             </div>
         </div>
 
@@ -348,21 +348,21 @@
             
             <div class="stat-card">
                 <div class="stat-icon icon-shares">🔗</div>
-                <div class="stat-number" id="total-shares">{{.Analytics.TotalShares}}</div>
+                <div class="stat-number" id="total-shares">{{.Analytics.total_shares}}</div>
                 <div class="stat-label">Condivisioni</div>
                 <span class="stat-change change-positive">+8% questa settimana</span>
             </div>
             
             <div class="stat-card">
                 <div class="stat-icon icon-qr">📱</div>
-                <div class="stat-number" id="qr-scans">{{.Analytics.QRScans}}</div>
+                <div class="stat-number" id="qr-scans">{{.Analytics.qr_scans}}</div>
                 <div class="stat-label">Scansioni QR Code</div>
                 <span class="stat-change change-positive">+15% questa settimana</span>
             </div>
             
             <div class="stat-card">
                 <div class="stat-icon icon-devices">💻</div>
-                <div class="stat-number" id="unique-views">{{.Analytics.UniqueViews}}</div>
+                <div class="stat-number" id="unique-views">{{.Analytics.unique_views}}</div>
                 <div class="stat-label">Visitatori Unici</div>
                 <span class="stat-change change-positive">+5% questa settimana</span>
             </div>
@@ -384,7 +384,7 @@
             <div class="insight-card">
                 <h3 class="insight-title">🌍 Paesi Top</h3>
                 <ul class="insight-list" id="countries-list">
-                    {{range $country, $count := .Analytics.CountryStats}}
+                    {{range $country, $count := .Analytics.country_stats}}
                     <li class="insight-item">
                         <span class="insight-label">{{$country}}</span>
                         <span class="insight-value">{{$count}} visite</span>
@@ -396,7 +396,7 @@
             <div class="insight-card">
                 <h3 class="insight-title">🌐 Browser</h3>
                 <ul class="insight-list" id="browsers-list">
-                    {{range $browser, $count := .Analytics.BrowserStats}}
+                    {{range $browser, $count := .Analytics.browser_stats}}
                     <li class="insight-item">
                         <span class="insight-label">{{$browser}}</span>
                         <span class="insight-value">{{$count}} visite</span>
@@ -410,23 +410,23 @@
                 <ul class="insight-list">
                     <li class="insight-item">
                         <span class="insight-label">💬 WhatsApp</span>
-                        <span class="insight-value">{{.Analytics.ShareBreakdown.WhatsApp}}</span>
+                        <span class="insight-value">{{.Analytics.share_breakdown.WhatsApp}}</span>
                     </li>
                     <li class="insight-item">
                         <span class="insight-label">✈️ Telegram</span>
-                        <span class="insight-value">{{.Analytics.ShareBreakdown.Telegram}}</span>
+                        <span class="insight-value">{{.Analytics.share_breakdown.Telegram}}</span>
                     </li>
                     <li class="insight-item">
                         <span class="insight-label">📘 Facebook</span>
-                        <span class="insight-value">{{.Analytics.ShareBreakdown.Facebook}}</span>
+                        <span class="insight-value">{{.Analytics.share_breakdown.Facebook}}</span>
                     </li>
                     <li class="insight-item">
                         <span class="insight-label">🐦 Twitter</span>
-                        <span class="insight-value">{{.Analytics.ShareBreakdown.Twitter}}</span>
+                        <span class="insight-value">{{.Analytics.share_breakdown.Twitter}}</span>
                     </li>
                     <li class="insight-item">
                         <span class="insight-label">📋 Copia Link</span>
-                        <span class="insight-value">{{.Analytics.ShareBreakdown.CopyLink}}</span>
+                        <span class="insight-value">{{.Analytics.share_breakdown.CopyLink}}</span>
                     </li>
                 </ul>
             </div>
@@ -438,177 +438,8 @@
         </div>
     </div>
 
-    <script>
-        // Dati analytics passati dal server
-        const analyticsData = {
-            dailyTrend: {{.Analytics.DailyTrend}},
-            deviceStats: {{.Analytics.DeviceStats}},
-            hourlyStats: {{.Analytics.HourlyStats}},
-            shareStats: {{.Analytics.ShareBreakdown}}
-        };
-        
-        // Configurazione comune per tutti i grafici
-        Chart.defaults.font.family = 'Inter';
-        Chart.defaults.font.size = 12;
-        Chart.defaults.color = '#4a5568';
-        
-        // Trend delle visualizzazioni
-        const trendCtx = document.getElementById('viewsTrendChart').getContext('2d');
-        const trendChart = new Chart(trendCtx, {
-            type: 'line',
-            data: {
-                labels: analyticsData.dailyTrend.map(d => {
-                    const date = new Date(d.date);
-                    return date.toLocaleDateString('it-IT', { month: 'short', day: 'numeric' });
-                }),
-                datasets: [{
-                    label: 'Visualizzazioni',
-                    data: analyticsData.dailyTrend.map(d => d.views),
-                    borderColor: '#667eea',
-                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
-                    borderWidth: 3,
-                    fill: true,
-                    tension: 0.4
-                }, {
-                    label: 'Scansioni QR',
-                    data: analyticsData.dailyTrend.map(d => d.qr_scans),
-                    borderColor: '#48bb78',
-                    backgroundColor: 'rgba(72, 187, 120, 0.1)',
-                    borderWidth: 3,
-                    fill: true,
-                    tension: 0.4
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'top'
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        grid: {
-                            borderDash: [5, 5]
-                        }
-                    },
-                    x: {
-                        grid: {
-                            display: false
-                        }
-                    }
-                }
-            }
-        });
-        
-        // Grafico dispositivi
-        const devicesCtx = document.getElementById('devicesChart').getContext('2d');
-        const devicesChart = new Chart(devicesCtx, {
-            type: 'doughnut',
-            data: {
-                labels: Object.keys(analyticsData.deviceStats),
-                datasets: [{
-                    data: Object.values(analyticsData.deviceStats),
-                    backgroundColor: [
-                        '#667eea',
-                        '#764ba2',
-                        '#f093fb',
-                        '#f5576c'
-                    ],
-                    borderWidth: 0
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'bottom'
-                    }
-                }
-            }
-        });
-        
-        // Grafico orari (se disponibile)
-        if (analyticsData.hourlyStats && Object.keys(analyticsData.hourlyStats).length > 0) {
-            const hourlyCtx = document.getElementById('hourlyChart').getContext('2d');
-            const hourlyChart = new Chart(hourlyCtx, {
-                type: 'bar',
-                data: {
-                    labels: Object.keys(analyticsData.hourlyStats).map(h => h + ':00'),
-                    datasets: [{
-                        label: 'Visite per ora',
-                        data: Object.values(analyticsData.hourlyStats),
-                        backgroundColor: 'rgba(102, 126, 234, 0.8)',
-                        borderRadius: 4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true
-                        }
-                    }
-                }
-            });
-        }
-        
-        // Funzioni interattive
-        function loadData(days) {
-            // Aggiorna pulsanti attivi
-            document.querySelectorAll('.date-btn').forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
-            
-            // Ricarica dati (implementare chiamata AJAX)
-            console.log('Caricamento dati per', days, 'giorni');
-            // Qui si farebbe una chiamata fetch() per aggiornare i dati
-        }
-        
-        function exportToPDF() {
-            // Implementare export PDF
-            console.log('Export PDF richiesto');
-            alert('Funzione di export PDF in sviluppo');
-        }
-        
-        function exportToCSV() {
-            // Implementare export CSV
-            console.log('Export CSV richiesto');
-            
-            // Crea CSV dai dati attuali
-            const csvData = [
-                ['Data', 'Visualizzazioni', 'Scansioni QR'],
-                ...analyticsData.dailyTrend.map(d => [d.date, d.views, d.qr_scans])
-            ];
-            
-            const csvContent = csvData.map(row => row.join(',')).join('\\n');
-            const blob = new Blob([csvContent], { type: 'text/csv' });
-            const url = window.URL.createObjectURL(blob);
-            
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'analytics-' + new Date().toISOString().split('T')[0] + '.csv';
-            a.click();
-            
-            window.URL.revokeObjectURL(url);
-        }
-        
-        // Auto-refresh ogni 5 minuti
-        setInterval(() => {
-            console.log('Auto-refresh dati analytics');
-            // Implementare refresh automatico
-        }, 5 * 60 * 1000);
-        
-        // Inizializzazione
-        console.log('Dashboard Analytics caricata');
-    </script>
+    <script type="application/json" id="analytics-data">{"dailyTrend": {{.Analytics.daily_trend}}, "deviceStats": {{.Analytics.device_stats}}, "hourlyStats": {{.Analytics.hourly_stats}}, "shareStats": {{.Analytics.share_breakdown}}}</script>
+    <script src="/static/js/actions.js"></script>
+    <script src="/static/js/pages/analytics.js"></script>
 </body>
 </html>
