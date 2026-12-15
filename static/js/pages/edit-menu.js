@@ -106,5 +106,5 @@ qrActions.uploadImage = function (el) {
     uploadImage(el.dataset.menuId, el.dataset.categoryId, el.dataset.itemId, el);
 };
 qrActions.copyMenuLink = function (el) {
-    copyToClipboard(window.location.origin + '/menu/' + el.dataset.menuId);
+    copyToClipboard(el.dataset.copy);
 };

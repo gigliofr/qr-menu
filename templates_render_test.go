@@ -38,6 +38,11 @@ func TestTemplatesRender(t *testing.T) {
 		t.Error("edit_menu: pulsante foto senza gli ID nei data-*")
 	}
 
+	// Il menu è una bozza: gli script devono esserci anche senza la sezione QR.
+	if !strings.Contains(out, "/static/js/actions.js") || !strings.Contains(out, "/static/js/pages/edit-menu.js") {
+		t.Error("edit_menu: script mancanti su un menu non completato")
+	}
+
 	// GET /login passa nil; dopo un errore passa Error e Username.
 	if out := render("login", nil); strings.Contains(out, "error-message show") {
 		t.Error("login senza errore: messaggio visibile")

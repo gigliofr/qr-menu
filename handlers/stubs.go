@@ -5,22 +5,12 @@ import (
     "encoding/json"
     "net/http"
     "time"
-
-    "github.com/gorilla/mux"
 )
 
 // HomeHandler pagina principale
 func HomeHandler(w http.ResponseWriter, r *http.Request) {
     setSecurityHeaders(w)
     renderTemplate(w, r, "guest_access", nil)
-}
-
-// ShareMenuHandler mostra la pagina di condivisione per un menu
-func ShareMenuHandler(w http.ResponseWriter, r *http.Request) {
-    vars := mux.Vars(r)
-    menuID := vars["id"]
-    data := struct{ MenuID string }{MenuID: menuID}
-    renderTemplate(w, r, "share_menu", data)
 }
 
 // HealthHandler healthcheck

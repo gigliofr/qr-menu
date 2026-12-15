@@ -293,8 +293,8 @@
                 <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 4px solid #3498db;">
                     <p><strong>Link Pubblico del Menu:</strong></p>
                     <div style="display: flex; align-items: center; gap: 10px; margin: 10px 0;">
-                        <input type="text" value="http://localhost:8080/menu/{{.Menu.ID}}" readonly style="flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 4px; background: white; font-family: monospace; font-size: 0.9em;">
-                        <button data-action="copyMenuLink" data-menu-id="{{.Menu.ID}}" class="btn" style="background: #27ae60; color: white; padding: 8px 12px; font-size: 0.8em;">📋 Copia</button>
+                        <input type="text" value="{{.Menu.PublicURL}}" readonly style="flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 4px; background: white; font-family: monospace; font-size: 0.9em;">
+                        <button data-action="copyMenuLink" data-copy="{{.Menu.PublicURL}}" class="btn" style="background: #27ae60; color: white; padding: 8px 12px; font-size: 0.8em;">📋 Copia</button>
                     </div>
                     <div style="margin-top: 15px;">
                         <a href="/menu/{{.Menu.ID}}" target="_blank" class="btn btn-primary">👁️ Visualizza Menu Pubblico</a>
@@ -303,8 +303,6 @@
             </div>
         </div>
     </div>
-    <script src="/static/js/actions.js"></script>
-    <script src="/static/js/pages/edit-menu.js"></script>
     {{else}}
     <div class="qr-section">
         <h3>🎯 Finalizza Menu</h3>
@@ -333,5 +331,7 @@
     </div>
         </div> <!-- end form-container -->
     </div> <!-- end container -->
+    <script src="/static/js/actions.js"></script>
+    <script src="/static/js/pages/edit-menu.js"></script>
 </body>
 </html>
