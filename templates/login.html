@@ -343,7 +343,7 @@
         </div>
         
         <!-- Error Message -->
-        <div class="error-message{{if .Error}} show{{end}}" id="errorMessage" role="alert" aria-live="assertive">{{if .Error}}{{.Error}}{{end}}</div>
+        <div class="error-message {{if .Error}}show{{end}}" id="errorMessage" role="alert" aria-live="assertive">{{if .Error}}{{.Error}}{{end}}</div>
         
         <!-- Login Form -->
         <form class="login-form" method="POST" action="/login" id="loginForm" novalidate>
