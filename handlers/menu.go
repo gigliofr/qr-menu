@@ -6,12 +6,10 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-	"os"
 	"time"
 
 	"github.com/google/uuid"
 	"github.com/gorilla/mux"
-	"github.com/skip2/go-qrcode"
 	"go.mongodb.org/mongo-driver/bson"
 
 	"qr-menu/analytics"
@@ -179,16 +177,18 @@ func DeleteMenuHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// Elimina il file QR se esiste
-	if menu.QRCodePath != "" {
-		os.Remove(menu.QRCodePath)
-	}
-
 	// Elimina il menu da MongoDB
 	if err := db.MongoInstance.DeleteMenu(ctx, menuID); err != nil {
 		log.Printf("Errore nell'eliminazione del menu: %v", err)
 		http.Error(w, "Errore nell'eliminazione del menu", http.StatusInternalServerError)
 		return
+	}
+
+	// Elimina le foto non usate da altri menu
+	for _, cat := range menu.Categories {
+		for _, item := range cat.Items {
+			dropImage(ctx, restaurant.ID, item.ImageURL)
+		}
 	}
 
 	http.Redirect(w, r, "/admin?success=menu_deleted", http.StatusFound)
@@ -337,23 +337,9 @@ func GenerateQRHandler(w http.ResponseWriter, r *http.Request) {
 	baseURL := getBaseURL(r)
 	restaurantURL := fmt.Sprintf("%s/r/%s", baseURL, username)
 
-	// Genera il QR code del ristorante
-	qrCodePath := fmt.Sprintf("static/qrcodes/restaurant_%s.png", restaurant.ID)
-	err = qrcode.WriteFile(restaurantURL, qrcode.Medium, 256, qrCodePath)
-	if err != nil {
-		response := models.QRCodeResponse{
-			Success: false,
-			Message: "Errore nella generazione del QR code",
-		}
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusInternalServerError)
-		json.NewEncoder(w).Encode(response)
-		return
-	}
-
 	// Aggiorna il menu
 	menu.IsCompleted = true
-	menu.QRCodePath = qrCodePath
+	menu.QRCodePath = menuQRPath(menu.ID)
 	menu.PublicURL = restaurantURL
 	menu.UpdatedAt = time.Now()
 
@@ -369,7 +355,7 @@ func GenerateQRHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	qrCodeURL := fmt.Sprintf("%s/qr/restaurant_%s.png", baseURL, restaurant.ID)
+	qrCodeURL := fmt.Sprintf("%s/%s", baseURL, menu.QRCodePath)
 	response := models.QRCodeResponse{
 		Success:   true,
 		Message:   "QR code generato con successo",

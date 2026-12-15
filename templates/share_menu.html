@@ -227,10 +227,10 @@
             <div class="restaurant-name">{{.Restaurant.Name}}</div>
         </div>
 
-        {{if .Menu.QRCodePath}}
+        {{if .Menu.IsCompleted}}
         <div class="qr-preview">
             <h3>📱 QR Code del Menu</h3>
-            <img src="/{{.Menu.QRCodePath}}" alt="QR Code Menu">
+            <img src="/menu/{{.Menu.ID}}/qr.png" alt="QR Code Menu">
             <p>Scansiona per visualizzare il menu</p>
         </div>
         {{end}}
@@ -281,6 +281,7 @@
                 <div class="share-btn-text">Condividi</div>
             </a>
             
+            {{if .Menu.IsCompleted}}
             <a href="/menu/{{.Menu.ID}}/qr-download" class="share-btn qr">
                 <div class="share-btn-icon">
                     <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor">
@@ -289,6 +290,7 @@
                 </div>
                 <div class="share-btn-text">QR Code</div>
             </a>
+            {{end}}
         </div>
 
         <div class="url-copy">
