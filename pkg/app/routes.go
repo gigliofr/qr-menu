@@ -29,7 +29,7 @@ func SetupRouter(services *Services) *mux.Router {
 	r := mux.NewRouter()
 
 	// File statici
-	r.PathPrefix("/static/").Handler(http.StripPrefix("/static/", http.FileServer(http.Dir("./static/"))))
+	r.PathPrefix("/static/").Handler(revalidate(http.StripPrefix("/static/", http.FileServer(http.Dir("./static/")))))
 	// Serve template preview files (used by pa11y / preview links)
 	r.PathPrefix("/templates/").Handler(http.StripPrefix("/templates/", http.FileServer(http.Dir("./templates/"))))
 	r.PathPrefix("/qr/").Handler(http.StripPrefix("/qr/", http.FileServer(http.Dir("./static/qrcodes/"))))
@@ -70,6 +70,16 @@ func SetupRouter(services *Services) *mux.Router {
 	setupAdminRoutes(r)
 
 	return r
+}
+
+// revalidate fa ricontrollare i file statici a ogni richiesta (304 se invariati):
+// senza Cache-Control, dopo un deploy browser e CDN potrebbero abbinare pagine
+// nuove a script vecchi.
+func revalidate(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-cache")
+		next.ServeHTTP(w, r)
+	})
 }
 
 // registerProtectedRoutes è un helper per registrare route protette con autenticazione
@@ -113,6 +123,8 @@ func setupPublicRoutes(r *mux.Router) {
 	r.HandleFunc("/menu/{id}", handlers.PublicMenuHandler).Methods("GET")
 	r.HandleFunc("/r/{username}", handlers.GetActiveMenuHandler).Methods("GET")
 	r.HandleFunc("/menu/{id}/share", handlers.ShareMenuHandler).Methods("GET")
+	r.HandleFunc("/menu/{id}/qr.png", handlers.MenuQRHandler).Methods("GET")
+	r.HandleFunc("/images/dishes/{id}", handlers.DishImageHandler).Methods("GET")
 	r.HandleFunc("/menu/{id}/qr-download", handlers.DownloadQRHandler).Methods("GET")
 
 	// Prometheus metrics endpoint

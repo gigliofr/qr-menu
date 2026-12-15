@@ -469,9 +469,9 @@
                         <p style="margin-bottom: 10px; color: var(--text-secondary);">{{.Description}}</p>
                         <p><strong>Categorie:</strong> {{len .Categories}}{{if not .UpdatedAt.IsZero}} | <strong>Aggiornato:</strong> {{.UpdatedAt.Format "02/01/2006 15:04"}}{{end}}</p>
                     </div>
-                    {{if .QRCodePath}}
+                    {{if .IsCompleted}}
                     <div style="text-align: center;">
-                        <img src="/{{.QRCodePath}}" alt="QR Code Attivo" class="qr-code">
+                        <img src="/menu/{{.ID}}/qr.png" alt="QR Code Attivo" class="qr-code">
                         <p style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 10px;">QR Code Attivo</p>
                     </div>
                     {{end}}
@@ -532,9 +532,9 @@
                         {{if not $menu.UpdatedAt.IsZero}}<p><strong>Ultima modifica:</strong> {{$menu.UpdatedAt.Format "02/01/2006 15:04"}}</p>{{end}}
                     </div>
                     
-                    {{if and $menu.IsCompleted $menu.QRCodePath}}
+                    {{if $menu.IsCompleted}}
                     <div style="text-align: center;">
-                        <img src="/{{$menu.QRCodePath}}" alt="QR Code per {{$menu.Name}}" class="qr-code">
+                        <img src="/menu/{{$menu.ID}}/qr.png" alt="QR Code per {{$menu.Name}}" class="qr-code">
                         {{if $menu.IsActive}}
                         <p style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; margin-top: 8px;">QR Code Attivo</p>
                         {{end}}

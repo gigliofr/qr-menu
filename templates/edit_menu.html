@@ -215,7 +215,7 @@
                     <div style="display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;">
                         <input type="text" name="name" placeholder="Nome piatto" required style="flex: 2; min-width: 200px; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
                         <input type="text" name="description" placeholder="Descrizione" style="flex: 3; min-width: 250px; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
-                        <input type="number" step="0.01" name="price" placeholder="Prezzo" required style="flex: 1; min-width: 100px; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                        <input type="number" step="0.01" min="0" name="price" placeholder="Prezzo" required style="flex: 1; min-width: 100px; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
                         <button type="submit" class="btn" style="background: #27ae60; color: white; padding: 8px 15px; font-size: 0.9em;">➕ Aggiungi</button>
                     </div>
                 </form>
@@ -237,7 +237,7 @@
                                 <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
                                 <input type="text" name="name" value="{{.Name}}" required style="flex: 2; min-width: 150px; padding: 6px; border: 1px solid #ddd; border-radius: 4px; font-size: 0.9em;">
                                 <input type="text" name="description" value="{{.Description}}" style="flex: 3; min-width: 200px; padding: 6px; border: 1px solid #ddd; border-radius: 4px; font-size: 0.9em;">
-                                <input type="number" step="0.01" name="price" value="{{.Price}}" required style="flex: 1; min-width: 80px; padding: 6px; border: 1px solid #ddd; border-radius: 4px; font-size: 0.9em;">
+                                <input type="number" step="0.01" min="0" name="price" value="{{.Price}}" required style="flex: 1; min-width: 80px; padding: 6px; border: 1px solid #ddd; border-radius: 4px; font-size: 0.9em;">
                                 <label style="display:flex; align-items:center; gap:6px; font-size:0.85em; font-weight:600; color:#374151;">
                                     <input type="checkbox" name="available" {{if .Available}}checked{{end}}>
                                     Disponibile
@@ -283,10 +283,10 @@
     <div class="qr-section">
         <h3>🔗 Menu Pubblico & QR Code</h3>
         <div style="display: flex; align-items: center; gap: 30px; justify-content: center; flex-wrap: wrap;">
-            {{if .Menu.QRCodePath}}
+            {{if .Menu.IsCompleted}}
             <div style="text-align: center;">
                 <p><strong>QR Code per accesso diretto:</strong></p>
-                <img src="/{{.Menu.QRCodePath}}" alt="QR Code" style="max-width: 200px; border: 2px solid #3498db; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <img src="/menu/{{.Menu.ID}}/qr.png" alt="QR Code" style="max-width: 200px; border: 2px solid #3498db; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
             </div>
             {{end}}
             <div style="flex: 1; min-width: 300px;">

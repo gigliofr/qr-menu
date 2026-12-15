@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -18,17 +17,6 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/gorilla/mux"
-	"github.com/skip2/go-qrcode"
-)
-
-var (
-	maxFileSize       = int64(5 << 20)                // 5MB max file size
-	allowedImageTypes = map[string]bool{
-		"image/jpeg": true,
-		"image/jpg":  true,
-		"image/png":  true,
-		"image/webp": true,
-	}
 )
 
 // Template helpers moved to handlers/utils.go (SetTemplates/GetTemplates)
@@ -631,17 +619,9 @@ func CompleteMenuHandler(w http.ResponseWriter, r *http.Request) {
 	baseURL := getBaseURL(r)
 	restaurantURL := fmt.Sprintf("%s/r/%s", baseURL, username)
 
-	// Genera il QR code che punta al ristorante (permanente)
-	qrCodePath := fmt.Sprintf("static/qrcodes/restaurant_%s.png", restaurant.ID)
-	err = qrcode.WriteFile(restaurantURL, qrcode.Medium, 256, qrCodePath)
-	if err != nil {
-		http.Error(w, "Errore nella generazione del QR code", http.StatusInternalServerError)
-		return
-	}
-
 	// Aggiorna il menu
 	menu.IsCompleted = true
-	menu.QRCodePath = qrCodePath
+	menu.QRCodePath = menuQRPath(menu.ID)
 	menu.PublicURL = restaurantURL // URL del ristorante, non del menu specifico
 	menu.UpdatedAt = time.Now()
 
@@ -791,45 +771,6 @@ func TrackShareHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]string{"status": "success"})
 }
-// DownloadQRHandler gestisce il download del QR code di un menu
-func DownloadQRHandler(w http.ResponseWriter, r *http.Request) {
-	vars := mux.Vars(r)
-	menuID := vars["id"]
-
-	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
-	defer cancel()
-
-	// Verifica che il menu esista
-	menu, err := db.MongoInstance.GetMenuByID(ctx, menuID)
-	if err != nil || menu == nil {
-		http.Error(w, "Menu non trovato", http.StatusNotFound)
-		return
-	}
-
-	// Verifica che il QR code esista
-	qrCodePath := fmt.Sprintf("static/qrcodes/menu_%s.png", menuID)
-	if _, err := os.Stat(qrCodePath); os.IsNotExist(err) {
-		http.Error(w, "QR Code non trovato", http.StatusNotFound)
-		return
-	}
-
-	// Leggi il file
-	fileData, err := os.ReadFile(qrCodePath)
-	if err != nil {
-		log.Printf("Errore lettura QR code: %v", err)
-		http.Error(w, "Errore nel caricamento del QR code", http.StatusInternalServerError)
-		return
-	}
-
-	// Imposta gli headers per il download
-	w.Header().Set("Content-Type", "image/png")
-	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=qrcode_%s.png", menu.Name))
-	w.Header().Set("Content-Length", fmt.Sprintf("%d", len(fileData)))
-
-	// Scrivi il file
-	w.Write(fileData)
-}
-
 // CacheStatsHandler ritorna statistiche del cache
 func CacheStatsHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
