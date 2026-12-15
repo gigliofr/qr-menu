@@ -37,3 +37,16 @@ func TestSecurityHeadersMiddlewareSetsFullCSP(t *testing.T) {
 		t.Fatalf("middleware returned incomplete CSP: %q", policy)
 	}
 }
+
+// Gli script della pagina vengono solo da file del sito: niente inline né eval.
+func TestDefaultContentSecurityPolicyScriptsSelfOnly(t *testing.T) {
+	policy := DefaultContentSecurityPolicy()
+	if !strings.Contains(policy, "script-src 'self'; ") {
+		t.Fatalf("script-src deve essere solo 'self': %s", policy)
+	}
+	for _, bad := range []string{"'unsafe-eval'", "script-src 'self' 'unsafe-inline'"} {
+		if strings.Contains(policy, bad) {
+			t.Errorf("CSP con %s: %s", bad, policy)
+		}
+	}
+}

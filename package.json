@@ -3,9 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "devDependencies": {
-    "@playwright/test": "^1.65.1"
+    "@playwright/test": "^1.65.1",
+    "chart.js": "4.6.3"
   },
   "scripts": {
-    "test:e2e": "node ./node_modules/@playwright/test/cli.js test --config=tests/e2e/playwright.config.js"
+    "test:e2e": "node ./node_modules/@playwright/test/cli.js test --config=tests/e2e/playwright.config.js",
+    "vendor": "node -e \"require('fs').mkdirSync('static/js/lib',{recursive:true});require('fs').copyFileSync('node_modules/chart.js/dist/chart.umd.min.js','static/js/lib/chart.umd.min.js')\""
   }
 }

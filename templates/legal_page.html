@@ -134,25 +134,8 @@
         <a href="/" class="back-link">← Torna alla home</a>
     </div>
 {{- if .CookiePanel}}
-    <script>
-        function openCookieSettings() {
-            // Funzione che apre il modal delle preferenze cookie
-            // Da implementare con il cookie banner
-            alert('Pannello preferenze cookie in sviluppo. Attualmente puoi gestire i cookie tramite le impostazioni del browser.');
-        }
-
-        function rejectAllCookies() {
-            // Rifiuta tutti i cookie non tecnici
-            localStorage.setItem('cookie_consent', JSON.stringify({
-                technical: true,  // Sempre true (necessari)
-                analytics: false,
-                marketing: false,
-                timestamp: new Date().toISOString()
-            }));
-            alert('✅ Preferenze salvate: solo cookie tecnici attivi.');
-            location.reload();
-        }
-    </script>
+    <script src="/static/js/actions.js"></script>
+    <script src="/static/js/pages/cookie-panel.js"></script>
 {{- end}}
 </body>
 </html>

@@ -466,7 +466,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Imposta il cookie di sessione
-	session, err := store.Get(r, "qr-menu-session")
+	session, err := freshCookieSession(r)
 	if err != nil {
 		logger.Error("Errore nel recupero della sessione cookie", map[string]interface{}{
 			"error":   err.Error(),
@@ -681,7 +681,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	session, err := store.Get(r, "qr-menu-session")
+	session, err := freshCookieSession(r)
 	if err != nil {
 		logger.Error("Errore nel recupero del cookie store dopo registrazione", map[string]interface{}{
 			"error":   err.Error(),
@@ -715,6 +715,19 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 
 	// Redirect all'admin con messaggio di benvenuto
 	http.Redirect(w, r, "/admin?welcome=1", http.StatusFound)
+}
+
+// freshCookieSession restituisce la sessione cookie da riscrivere dopo login o
+// registrazione. Un cookie che non si decodifica più (es. dopo un cambio di
+// SESSION_SECRET) non blocca l'accesso: gorilla/sessions restituisce comunque
+// una sessione nuova, che sovrascrive il cookie vecchio al salvataggio.
+func freshCookieSession(r *http.Request) (*sessions.Session, error) {
+	session, err := store.Get(r, "qr-menu-session")
+	if err != nil && session != nil {
+		logger.Warn("Cookie di sessione non valido, ne creo uno nuovo", map[string]interface{}{"error": err.Error()})
+		return session, nil
+	}
+	return session, err
 }
 
 // LogoutHandler gestisce il logout

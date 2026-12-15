@@ -25,8 +25,8 @@ const cookiePanelMarker = "<p>[[pannello-cookie]]</p>"
 const cookiePanelHTML = `<div class="consent-box">
     <h3>🎛️ Gestisci le Tue Preferenze</h3>
     <p>Puoi modificare in qualsiasi momento le tue scelte sui cookie:</p>
-    <button onclick="openCookieSettings()">⚙️ Apri Impostazioni Cookie</button>
-    <button class="secondary" onclick="rejectAllCookies()">❌ Rifiuta Tutti (eccetto tecnici)</button>
+    <button type="button" data-action="openCookieSettings">⚙️ Apri Impostazioni Cookie</button>
+    <button type="button" class="secondary" data-action="rejectAllCookies">❌ Rifiuta Tutti (eccetto tecnici)</button>
 </div>`
 
 var (

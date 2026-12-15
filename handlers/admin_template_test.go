@@ -57,4 +57,10 @@ func TestAdminTemplateRenders(t *testing.T) {
 	if buf.Len() == 0 {
 		t.Fatal("rendered empty admin.html")
 	}
+	// I pulsanti di ogni menu usano l'ID del menu, non l'indice nello slice.
+	for _, want := range []string{`href="/admin/menu/m1"`, `action="/admin/menu/m1/delete"`, `action="/admin/menu/m1/duplicate"`} {
+		if !bytes.Contains(buf.Bytes(), []byte(want)) {
+			t.Errorf("admin.html senza %s", want)
+		}
+	}
 }
